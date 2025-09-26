@@ -21,4 +21,7 @@ class Window:
 
     def close(self):
         self.running = False
+
+    def draw_line(self, line, color):
+        line.draw(self.canvas, color)
         
