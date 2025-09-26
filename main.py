@@ -10,7 +10,11 @@ def main():
     win = Window(800, 600)
 
     win.draw_line(Line(Point(10,10), Point(100,100)), "blue")
-    Cell(win).draw(100,100, 150,150)
+    cell1 = Cell(win)
+    cell2 = Cell(win)
+    cell1.draw(100,100, 150,150)
+    cell2.draw(150,100, 200,150)
+    cell1.draw_move(cell2, False)
 
     win.wait_for_close()
 

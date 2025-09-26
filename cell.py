@@ -22,12 +22,18 @@ class Cell:
 
         if self.has_left_wall:
             #print(f"Line(Point({x1}, {y1}), Point({x1}, {y2}))")
-            self.__win.draw_line(Line(Point(x1, y1), Point(x1, y2)), "red")
+            self.__win.draw_line(Line(Point(x1, y1), Point(x1, y2)), "blue")
         if self.has_right_wall:
-            self.__win.draw_line(Line(Point(x2, y1), Point(x2, y2)), "red")
+            self.__win.draw_line(Line(Point(x2, y1), Point(x2, y2)), "blue")
         if self.has_top_wall:
-            self.__win.draw_line(Line(Point(x1, y1), Point(x2, y1)), "red")
+            self.__win.draw_line(Line(Point(x1, y1), Point(x2, y1)), "blue")
         if self.has_bottom_wall:
-            self.__win.draw_line(Line(Point(x1, y2), Point(x2, y2)), "red")
+            self.__win.draw_line(Line(Point(x1, y2), Point(x2, y2)), "blue")
 
-
+    def draw_move(self, to_cell, undo=False):
+        color = "red"
+        if undo:
+            color = "gray"
+        self.__win.draw_line(Line(Point((self.__x1 + self.__x2) // 2, (self.__y1 + self.__y2) // 2), 
+                                  Point((to_cell.__x1 + to_cell.__x2) // 2, (to_cell.__y1 + to_cell.__y2) // 2)), 
+                             color)
