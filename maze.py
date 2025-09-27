@@ -1,5 +1,5 @@
 from cell import Cell
-import time
+import time, random
 
 class Maze:
 
@@ -12,6 +12,7 @@ class Maze:
         cell_size_x,
         cell_size_y,
         win = None,
+        seed = None
     ):
         self.x1 = x1
         self.y1 = y1
@@ -23,6 +24,9 @@ class Maze:
         self.__cells = []
         self.__create_cells()
         self.__break_entrance_and_exit()
+        if seed:
+            random.seed(seed)
+        self.__break_walls_r(0,0)
 
     def __create_cells(self):
         for i in range(0, self.num_cols):
@@ -52,3 +56,45 @@ class Maze:
         self.__draw_cell(0, 0)
         self.__cells[-1][-1].has_bottom_wall = False
         self.__draw_cell(self.num_cols-1, self.num_rows-1)
+
+    def __break_walls_r(self, i, j):
+        cell = self.__cells[i][j]
+        cell.visited = True
+        while 1:
+            to_visit = self.getUnvistitedNeighbourPositions(i, j)
+            if len(to_visit) == 0:
+                self.__draw_cell(i, j)
+                return
+            next_cell_pos = to_visit[random.randrange(len(to_visit))]
+            next_cell = self.__cells[next_cell_pos[1]][next_cell_pos[2]]
+            if next_cell_pos[0] == "left":
+                cell.has_left_wall = False
+                next_cell.has_right_wall = False
+            elif next_cell_pos[0] == "right":
+                cell.has_right_wall = False
+                next_cell.has_left_wall = False
+            elif next_cell_pos[0] == "top":
+                cell.has_top_wall = False
+                next_cell.has_bottom_wall = False
+            elif next_cell_pos[0] == "bottom":
+                cell.has_bottom_wall = False
+                next_cell.has_top_wall = False
+            self.__break_walls_r(next_cell_pos[1], next_cell_pos[2])
+
+
+
+    def getUnvistitedNeighbourPositions(self, i, j):
+        neighbours = []
+        #Left
+        if i > 0 and not self.__cells[i-1][j].visited:
+            neighbours.append(("left", i-1, j))
+        #Right
+        if i < self.num_cols - 1 and not self.__cells[i+1][j].visited:
+            neighbours.append(("right", i+1, j))
+        #Top
+        if j > 0 and not self.__cells[i][j-1].visited:
+            neighbours.append(("top", i, j-1))
+        #Bottom
+        if j < self.num_rows - 1 and not self.__cells[i][j+1].visited:
+            neighbours.append(("bottom", i, j+1))
+        return neighbours
