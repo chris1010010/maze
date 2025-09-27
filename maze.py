@@ -27,6 +27,7 @@ class Maze:
         if seed:
             random.seed(seed)
         self.__break_walls_r(0,0)
+        self.__reset_cells_visited()
 
     def __create_cells(self):
         for i in range(0, self.num_cols):
@@ -81,8 +82,6 @@ class Maze:
                 next_cell.has_top_wall = False
             self.__break_walls_r(next_cell_pos[1], next_cell_pos[2])
 
-
-
     def getUnvistitedNeighbourPositions(self, i, j):
         neighbours = []
         #Left
@@ -98,3 +97,8 @@ class Maze:
         if j < self.num_rows - 1 and not self.__cells[i][j+1].visited:
             neighbours.append(("bottom", i, j+1))
         return neighbours
+
+    def __reset_cells_visited(self):
+        for i in range(0, self.num_cols):
+            for j in range(0, self.num_rows):
+                self.__cells[i][j].visited = False
