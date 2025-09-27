@@ -18,6 +18,7 @@ def main():
     #cell1.draw_move(cell2, False)
 
     maze = Maze(10, 10, 2, 3, 30, 30, win)
+    
 
     win.wait_for_close()
 
