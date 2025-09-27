@@ -19,6 +19,7 @@ def main():
 
     maze = Maze(10, 10, 10, 15, 30, 30, win)
     
+    maze.solve()
 
     win.wait_for_close()
 

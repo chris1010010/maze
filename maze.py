@@ -29,6 +29,9 @@ class Maze:
         self.__break_walls_r(0,0)
         self.__reset_cells_visited()
 
+    def solve(self):
+        return self.__solve_r(0, 0)
+
     def __create_cells(self):
         for i in range(0, self.num_cols):
             row = []
@@ -62,7 +65,7 @@ class Maze:
         cell = self.__cells[i][j]
         cell.visited = True
         while 1:
-            to_visit = self.getUnvistitedNeighbourPositions(i, j)
+            to_visit = self.getUnvistitedNeighbourPositions(i, j, False)
             if len(to_visit) == 0:
                 self.__draw_cell(i, j)
                 return
@@ -82,19 +85,19 @@ class Maze:
                 next_cell.has_top_wall = False
             self.__break_walls_r(next_cell_pos[1], next_cell_pos[2])
 
-    def getUnvistitedNeighbourPositions(self, i, j):
+    def getUnvistitedNeighbourPositions(self, i, j, checkWalls):
         neighbours = []
         #Left
-        if i > 0 and not self.__cells[i-1][j].visited:
+        if i > 0 and not self.__cells[i-1][j].visited and (not checkWalls or not self.__cells[i][j].has_left_wall):
             neighbours.append(("left", i-1, j))
         #Right
-        if i < self.num_cols - 1 and not self.__cells[i+1][j].visited:
+        if i < self.num_cols - 1 and not self.__cells[i+1][j].visited and (not checkWalls or not self.__cells[i][j].has_right_wall):
             neighbours.append(("right", i+1, j))
         #Top
-        if j > 0 and not self.__cells[i][j-1].visited:
+        if j > 0 and not self.__cells[i][j-1].visited and (not checkWalls or not self.__cells[i][j].has_top_wall):
             neighbours.append(("top", i, j-1))
         #Bottom
-        if j < self.num_rows - 1 and not self.__cells[i][j+1].visited:
+        if j < self.num_rows - 1 and not self.__cells[i][j+1].visited and (not checkWalls or not self.__cells[i][j].has_bottom_wall):
             neighbours.append(("bottom", i, j+1))
         return neighbours
 
@@ -102,3 +105,19 @@ class Maze:
         for i in range(0, self.num_cols):
             for j in range(0, self.num_rows):
                 self.__cells[i][j].visited = False
+
+    def __solve_r(self, i, j):
+        self.__animate()
+        cell = self.__cells[i][j]
+        cell.visited = True
+        if i == self.num_cols - 1 and j == self.num_rows - 1:
+            return True
+        to_visit = self.getUnvistitedNeighbourPositions(i, j, True)
+        for other_cell_pos in to_visit:
+            other_cell = self.__cells[other_cell_pos[1]][other_cell_pos[2]]
+            cell.draw_move(other_cell)
+            res = self.__solve_r(other_cell_pos[1], other_cell_pos[2])
+            if res:
+                return True
+            cell.draw_move(other_cell, True)
+        return False
